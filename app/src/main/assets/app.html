@@ -1,0 +1,512 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مرجع موثوق</title>
+<style>
+  :root{--navy:#1F4E66;--teal:#2E6B86;--bg:#f6f6f2;--card:#fff;--line:#e4e4dd;
+        --ok:#2b7a2b;--okbg:#eef7ee;--hasan:#2E6B86;--daif:#b23b3b;--daifbg:#fbeeee;
+        --warn:#8a5a00;--warnbg:#fff7e6;--muted:#777}
+  *{box-sizing:border-box}
+  body{font-family:'Segoe UI',Tahoma,Arial,sans-serif;background:var(--bg);color:#222;margin:0;line-height:1.85}
+  .wrap{max-width:900px;margin:0 auto;padding:20px 16px 70px}
+  header{text-align:center;padding:14px 0 6px}
+  header h1{color:var(--navy);margin:0 0 4px;font-size:30px}
+  header p{color:var(--muted);margin:0;font-size:15px}
+  .banner{background:#eef4f7;border:1px solid #d7e6ee;color:#35586a;border-radius:10px;
+          padding:10px 14px;margin:14px 0;font-size:13.5px;text-align:center}
+  .tabs{display:flex;gap:8px;margin:16px 0 0;flex-wrap:wrap;justify-content:center}
+  .tab{background:#e9e9e2;color:#444;border:0;border-radius:999px;padding:9px 20px;font:inherit;cursor:pointer}
+  .tab.on{background:var(--navy);color:#fff}
+  .panel{display:none;margin-top:16px}
+  .panel.on{display:block}
+  .box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:14px;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+  textarea,input[type=number]{width:100%;border:1px solid var(--line);border-radius:10px;padding:11px;font:inherit}
+  textarea{min-height:70px;resize:vertical}
+  .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px}
+  button.go{background:var(--navy);color:#fff;border:0;border-radius:10px;padding:11px 22px;font:inherit;cursor:pointer}
+  .chip{display:inline-block;background:#eef4f7;color:var(--teal);border:1px solid #dce9ef;border-radius:999px;padding:3px 12px;font-size:13px}
+  .passage{border:1px solid var(--line);border-right:4px solid var(--teal);border-radius:10px;padding:12px 14px;margin:10px 0;background:#fcfcfa}
+  .passage .txt{font-size:17px}
+  .meta{color:var(--muted);font-size:13px;margin-top:6px}
+  .meta a{color:var(--teal);text-decoration:none}
+  .grade{display:inline-block;border-radius:6px;padding:1px 9px;font-size:12px;margin-inline-start:6px}
+  .g-ok{background:var(--okbg);color:var(--ok)} .g-hasan{background:#eef4f7;color:var(--hasan)}
+  .g-daif{background:var(--daifbg);color:var(--daif);font-weight:bold}
+  .madhhab{background:#f3f0fa;border:1px solid #e2daf2;color:#5a4a86;border-radius:8px;padding:2px 10px;font-size:12px;display:inline-block;margin-top:6px}
+  .abstain{background:#f4f4ef;border:1px dashed #c9c9bf;border-radius:10px;padding:14px;color:#555}
+  .srcblock{margin-top:14px}
+  .srcblock h3{color:var(--navy);font-size:16px;margin:6px 0 8px}
+  .lnkrow{display:flex;gap:8px;flex-wrap:wrap}
+  .lnk{display:inline-block;background:#eef4f7;color:var(--teal);border:1px solid #dce9ef;border-radius:10px;padding:8px 14px;font:inherit;font-size:14px;cursor:pointer}
+  .lnk:hover{background:#e2eef3}
+  .aiblock{background:var(--warnbg);border:1px solid #f0d79a;border-radius:12px;padding:14px;margin-top:14px}
+  .aiblock .lbl{color:var(--warn);font-weight:bold;font-size:13.5px;margin-bottom:8px}
+  .ai{background:#fff;border:1px solid #e7cf9a;color:#7a5200;border-radius:10px;padding:9px 16px;font:inherit;font-size:14px;cursor:pointer;font-weight:bold}
+  .ai:hover{background:#fffaf0}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .fld label{font-size:13px;color:#555}
+  table{width:100%;border-collapse:collapse;margin-top:10px}
+  th,td{border:1px solid var(--line);padding:8px;text-align:center;font-size:14px}
+  th{background:#f0f4f6;color:var(--navy)}
+  .note{color:var(--muted);font-size:12.5px;margin-top:8px}
+  .result b{color:var(--navy)}
+  #p-sources h4{color:var(--teal);margin:14px 0 4px;font-size:16px}
+  #p-sources ul{margin:4px 0 10px;padding-right:22px}
+  #p-sources li{margin:3px 0;font-size:14.5px;line-height:1.7}
+  .srcbadge{display:inline-block;background:#eef7ee;color:#2b6b2b;border-radius:6px;padding:0 7px;font-size:11px;margin-inline-start:4px}
+  .disclaimer{text-align:center;color:#999;font-size:12px;margin-top:22px;line-height:1.7}
+  #toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#1F4E66;color:#fff;
+         padding:10px 18px;border-radius:999px;font-size:14px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:50}
+  #toast.on{opacity:1}
+  @media(max-width:560px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>مرجع موثوق</h1>
+    <p>مصادر أهل السنة الموثوقة — بالإسناد والدرجة، مع حاسبتَي الزكاة والمواريث</p>
+  </header>
+  <div class="banner">
+    يعرض لك هذا التطبيق المصادر الإسلامية الموثوقة على منهج أهل السنة والجماعة وروابطها المباشرة. ليس جهة إفتاء؛ وللنوازل اسأل أهل العلم.
+  </div>
+
+  <div class="tabs">
+    <button class="tab on" data-p="search">بحث في المصادر</button>
+    <button class="tab" data-p="zakat">حاسبة الزكاة</button>
+    <button class="tab" data-p="mirath">حاسبة المواريث</button>
+    <button class="tab" data-p="sources">المصادر المعتمدة</button>
+  </div>
+
+  <!-- بحث -->
+  <div class="panel on" id="p-search">
+    <div class="box">
+      <textarea id="q" placeholder="اكتب سؤالك… مثال: ما حكم صيام يوم الجمعة منفرداً؟ — أو: فضل طلب العلم — أو: صحة حديث اطلبوا العلم ولو بالصين"></textarea>
+      <div class="row">
+        <button class="go" id="ask">ابحث في المصادر الموثوقة</button>
+      </div>
+    </div>
+    <div id="out"></div>
+  </div>
+
+  <!-- الزكاة -->
+  <div class="panel" id="p-zakat">
+    <div class="box">
+      <div class="grid">
+        <div class="fld"><label>المبلغ (نقداً)</label><input type="number" id="z-amount" value="10000"></div>
+        <div class="fld"><label>سعر غرام الذهب</label><input type="number" id="z-gold" value="70"></div>
+      </div>
+      <label class="note" style="display:block;margin-top:10px"><input type="checkbox" id="z-silver"> احسب النصاب بالفضة (الأحوط للفقراء) — سعر غرام الفضة: <input type="number" id="z-silverp" value="1" style="width:90px;display:inline-block"></label>
+      <div class="row"><button class="go" id="z-go">احسب الزكاة</button></div>
+      <div id="z-out"></div>
+    </div>
+  </div>
+
+  <!-- المواريث -->
+  <div class="panel" id="p-mirath">
+    <div class="box">
+      <p class="note">حدّد عدد الورثة (نموذج تعليمي موسّع). الديون والوصية تُخرَجان قبل القسمة. الحالات شديدة الخلاف (كالجدّ مع الإخوة) تُحال لمتخصّص.</p>
+      <h4 style="color:#2E6B86;margin:6px 0">الزوجية</h4>
+      <div class="grid">
+        <div class="fld"><label>الزوج</label><input type="number" id="m-husband" min="0" max="1" value="0"></div>
+        <div class="fld"><label>الزوجة (عدد)</label><input type="number" id="m-wife" min="0" max="4" value="0"></div>
+      </div>
+      <h4 style="color:#2E6B86;margin:10px 0 6px">الأصول</h4>
+      <div class="grid">
+        <div class="fld"><label>الأب</label><input type="number" id="m-father" min="0" max="1" value="0"></div>
+        <div class="fld"><label>الأم</label><input type="number" id="m-mother" min="0" max="1" value="0"></div>
+        <div class="fld"><label>الجدّ (أبو الأب)</label><input type="number" id="m-grandfather" min="0" max="1" value="0"></div>
+        <div class="fld"><label>الجدّة لأم</label><input type="number" id="m-gm_maternal" min="0" max="1" value="0"></div>
+        <div class="fld"><label>الجدّة لأب</label><input type="number" id="m-gm_paternal" min="0" max="1" value="0"></div>
+      </div>
+      <h4 style="color:#2E6B86;margin:10px 0 6px">الفروع</h4>
+      <div class="grid">
+        <div class="fld"><label>الأبناء (ذكور)</label><input type="number" id="m-son" min="0" value="0"></div>
+        <div class="fld"><label>البنات</label><input type="number" id="m-daughter" min="0" value="0"></div>
+        <div class="fld"><label>أبناء الابن (ذكور)</label><input type="number" id="m-grandson" min="0" value="0"></div>
+        <div class="fld"><label>بنات الابن</label><input type="number" id="m-granddaughter" min="0" value="0"></div>
+      </div>
+      <h4 style="color:#2E6B86;margin:10px 0 6px">الحواشي (الإخوة)</h4>
+      <div class="grid">
+        <div class="fld"><label>الإخوة الأشقاء (ذكور)</label><input type="number" id="m-full_brother" min="0" value="0"></div>
+        <div class="fld"><label>الأخوات الشقيقات</label><input type="number" id="m-full_sister" min="0" value="0"></div>
+        <div class="fld"><label>الإخوة لأب (ذكور)</label><input type="number" id="m-paternal_brother" min="0" value="0"></div>
+        <div class="fld"><label>الأخوات لأب</label><input type="number" id="m-paternal_sister" min="0" value="0"></div>
+        <div class="fld"><label>الإخوة لأم (ذكوراً وإناثاً)</label><input type="number" id="m-maternal_sibling" min="0" value="0"></div>
+      </div>
+      <div class="fld" style="margin-top:12px"><label>قيمة التركة (دينار) — اختياري: اتركها فارغة للنسب فقط، أو أدخل مبلغاً لحساب نصيب كلٍّ بالمال</label><input type="number" id="m-estate" min="0" placeholder="مثال: 120000"></div>
+      <div class="row"><button class="go" id="m-go">احسب القسمة</button></div>
+      <div id="m-out"></div>
+    </div>
+  </div>
+
+  <!-- المصادر المعتمدة -->
+  <div class="panel" id="p-sources">
+    <div class="box">
+      <p class="note">المصادر الإسلامية المعتمدة في التطبيق على منهج أهل السنة والجماعة. تُستبعَد المصادر الخارجة عن منهج أهل السنة، والقرار النهائي بالإدخال/الإخراج للمرجعية العلمية.</p>
+
+      <h4>القرآن الكريم ونصّه المعتمد</h4>
+      <ul>
+        <li>مجمع الملك فهد لطباعة المصحف الشريف — النص المعتمد والقراءات</li>
+        <li>موسوعة ترجمة وتفسير القرآن (QuranEnc) — تابعة لوزارة الشؤون الإسلامية السعودية</li>
+        <li>المكتبة القرآنية الجامعة (QUL) · Quran.com · تنزيل · القرآن السحابي · المصحف الإلكتروني بجامعة الملك سعود</li>
+      </ul>
+
+      <h4>التفسير</h4>
+      <ul>
+        <li>تفسير الطبري · تفسير ابن كثير · تفسير السعدي · تفسير البغوي · تفسير القرطبي · التفسير الميسّر</li>
+        <li>مركز تفسير للدراسات القرآنية</li>
+      </ul>
+
+      <h4>الحديث وتخريجه ودرجاته</h4>
+      <ul>
+        <li>السنة.كوم — الكتب التسعة (صحيح البخاري، صحيح مسلم، السنن، المسانيد)</li>
+        <li>الموسوعة الحديثية بالدرر السنية — الحكم على الأحاديث ودرجاتها</li>
+        <li>موسوعة الأحاديث النبوية (HadeethEnc) · مُدوّنة أهل السنة الحديثية</li>
+      </ul>
+
+      <h4>موسوعات الدرر السنية <span class="srcbadge">معتمدة كلها في كل بحث</span></h4>
+      <ul>
+        <li>موسوعة التفسير · الموسوعة الحديثية · الموسوعة العقدية · موسوعة الأديان · موسوعة الفرق</li>
+        <li>الموسوعة الفقهية · موسوعة أصول الفقه · موسوعة القواعد الفقهية</li>
+        <li>موسوعة الأخلاق والسلوك · موسوعة الآداب الشرعية · الموسوعة التاريخية · موسوعة اللغة العربية</li>
+        <li>موسوعة «أحاديث منتشرة لا تصح» — لتمييز الضعيف والموضوع · مع «البحث الشامل» عبر كل الموسوعات</li>
+      </ul>
+
+      <h4>كتب التراث واللغة والمصطلحات</h4>
+      <ul>
+        <li>المكتبة الشاملة · تراث (نُقاية — أكثر من 8500 كتاب) · بيانات أصول · مبادرة OpenITI · الباحث</li>
+        <li>موسوعة المصطلحات الإسلامية</li>
+      </ul>
+
+      <h4>مكتبات الكتب <span class="srcbadge">نصوص كاملة موافقة للمطبوع</span></h4>
+      <ul>
+        <li>جامع الكتب الإسلامية — نصوص كاملة مع بحثٍ داخل الكتاب واقتباسٍ لرقم الصفحة</li>
+        <li>المكتبة الإسلامية — إسلام ويب (كتب التراث ومطبوعات وزارة الأوقاف القطرية)</li>
+        <li>المكتبة الوقفية — مكتبة ضخمة من كتب التراث PDF موافقة للمطبوع، مصنّفة حسب الفن</li>
+        <li>نداء الإيمان — نصوص كتب إسلامية كاملة على الويب</li>
+      </ul>
+
+      <h4>الفتاوى — جهات رسمية ومواقع معتمدة</h4>
+      <ul>
+        <li>دائرة الإفتاء العام الأردنية <span class="srcbadge">رسمية</span> · دار الإفتاء المصرية <span class="srcbadge">رسمية</span></li>
+        <li>وزارة الأوقاف الكويتية — والموسوعة الفقهية الكويتية</li>
+        <li>دار الإسلام · إسلام ويب · الإسلام سؤال وجواب · طريق الإسلام · بلاد الإسلام</li>
+      </ul>
+
+      <p class="note">تُعرض الفتاوى منسوبةً لمصدرها ومفتيها، وهي عرضٌ علميّ لا تُغني عن سؤال أهل العلم في النوازل والأحوال الخاصة.</p>
+    </div>
+  </div>
+
+  <p class="disclaimer">
+    هذا عرضٌ للأدلة والأقوال من مصادر موثوقة، وليس فتوى شخصية.<br>
+    للنوازل والأحوال الخاصة: اسأل أهل العلم المؤهّلين.
+  </p>
+</div>
+<div id="toast"></div>
+
+<script>
+const CORPUS = [{"text":"قُلْ هُوَ اللَّهُ أَحَدٌ","source":"القرآن الكريم","ref":"الإخلاص 112:1","url":"https://quran.com/112/1","grade":null,"science":"القرآن"},{"text":"الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ","source":"القرآن الكريم","ref":"الفاتحة 1:2","url":"https://quran.com/1/2","grade":null,"science":"القرآن"},{"text":"وَقُل رَّبِّ زِدْنِي عِلْمًا","source":"القرآن الكريم","ref":"طه 20:114","url":"https://quran.com/20/114","grade":null,"science":"القرآن"},{"text":"اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ","source":"القرآن الكريم","ref":"البقرة 2:255 (آية الكرسي)","url":"https://quran.com/2/255","grade":null,"science":"القرآن"},{"text":"وَالْعَصْرِ، إِنَّ الْإِنسَانَ لَفِي خُسْرٍ","source":"القرآن الكريم","ref":"العصر 103:1-2","url":"https://quran.com/103/1","grade":null,"science":"القرآن"},{"text":"وَأَقِيمُوا الصَّلَاةَ وَآتُوا الزَّكَاةَ وَارْكَعُوا مَعَ الرَّاكِعِينَ","source":"القرآن الكريم","ref":"البقرة 2:43","url":"https://quran.com/2/43","grade":null,"science":"القرآن"},{"text":"يَا أَيُّهَا الَّذِينَ آمَنُوا كُتِبَ عَلَيْكُمُ الصِّيَامُ كَمَا كُتِبَ عَلَى الَّذِينَ مِن قَبْلِكُمْ لَعَلَّكُمْ تَتَّقُونَ","source":"القرآن الكريم","ref":"البقرة 2:183","url":"https://quran.com/2/183","grade":null,"science":"القرآن"},{"text":"وَقَضَىٰ رَبُّكَ أَلَّا تَعْبُدُوا إِلَّا إِيَّاهُ وَبِالْوَالِدَيْنِ إِحْسَانًا","source":"القرآن الكريم","ref":"الإسراء 17:23","url":"https://quran.com/17/23","grade":null,"science":"القرآن"},{"text":"يَا أَيُّهَا الَّذِينَ آمَنُوا اتَّقُوا اللَّهَ وَكُونُوا مَعَ الصَّادِقِينَ","source":"القرآن الكريم","ref":"التوبة 9:119","url":"https://quran.com/9/119","grade":null,"science":"القرآن"},{"text":"يَرْفَعِ اللَّهُ الَّذِينَ آمَنُوا مِنكُمْ وَالَّذِينَ أُوتُوا الْعِلْمَ دَرَجَاتٍ","source":"القرآن الكريم","ref":"المجادلة 58:11","url":"https://quran.com/58/11","grade":null,"science":"القرآن"},{"text":"إِنَّ أَكْرَمَكُمْ عِندَ اللَّهِ أَتْقَاكُمْ","source":"القرآن الكريم","ref":"الحجرات 49:13","url":"https://quran.com/49/13","grade":null,"science":"القرآن"},{"text":"إِنَّ اللَّهَ يَأْمُرُ بِالْعَدْلِ وَالْإِحْسَانِ وَإِيتَاءِ ذِي الْقُرْبَىٰ","source":"القرآن الكريم","ref":"النحل 16:90","url":"https://quran.com/16/90","grade":null,"science":"القرآن"},{"text":"وَأَحَلَّ اللَّهُ الْبَيْعَ وَحَرَّمَ الرِّبَا","source":"القرآن الكريم","ref":"البقرة 2:275","url":"https://quran.com/2/275","grade":null,"science":"القرآن"},{"text":"إنما الأعمال بالنيات، وإنما لكل امرئ ما نوى","source":"صحيح البخاري","ref":"البخاري 1 — ومسلم 1907 (متفق عليه)","url":"https://sunnah.com/bukhari:1","grade":"صحيح","science":"الحديث"},{"text":"بُني الإسلام على خمس: شهادة أن لا إله إلا الله وأن محمداً رسول الله، وإقام الصلاة، وإيتاء الزكاة، وحج البيت، وصوم رمضان","source":"صحيح البخاري","ref":"البخاري 8 — ومسلم 16","url":"https://sunnah.com/bukhari:8","grade":"صحيح","science":"الحديث"},{"text":"الدين النصيحة. قلنا: لمن؟ قال: لله ولكتابه ولرسوله ولأئمة المسلمين وعامتهم","source":"صحيح مسلم","ref":"مسلم 55","url":"https://sunnah.com/muslim:55","grade":"صحيح","science":"الحديث"},{"text":"من حسن إسلام المرء تركه ما لا يعنيه","source":"سنن الترمذي","ref":"الترمذي 2317","url":"https://sunnah.com/tirmidhi:2317","grade":"حسن","science":"الحديث"},{"text":"المسلم من سلم المسلمون من لسانه ويده، والمهاجر من هجر ما نهى الله عنه","source":"صحيح البخاري","ref":"البخاري 10 — ومسلم 40","url":"https://sunnah.com/bukhari:10","grade":"صحيح","science":"الحديث"},{"text":"لا يؤمن أحدكم حتى يحب لأخيه ما يحب لنفسه","source":"صحيح البخاري","ref":"البخاري 13 — ومسلم 45","url":"https://sunnah.com/bukhari:13","grade":"صحيح","science":"الحديث"},{"text":"من كان يؤمن بالله واليوم الآخر فليقل خيراً أو ليصمت","source":"صحيح البخاري","ref":"البخاري 6018 — ومسلم 47","url":"https://sunnah.com/bukhari:6018","grade":"صحيح","science":"الحديث"},{"text":"لا يصومنّ أحدكم يوم الجمعة إلا أن يصوم يوماً قبله أو يوماً بعده","source":"صحيح البخاري","ref":"البخاري 1985 — ومسلم 1144","url":"https://sunnah.com/bukhari:1985","grade":"صحيح","science":"الحديث"},{"text":"صلوا كما رأيتموني أصلي","source":"صحيح البخاري","ref":"البخاري 631","url":"https://sunnah.com/bukhari:631","grade":"صحيح","science":"الحديث"},{"text":"الطُّهور شطر الإيمان","source":"صحيح مسلم","ref":"مسلم 223","url":"https://sunnah.com/muslim:223","grade":"صحيح","science":"الحديث"},{"text":"من سلك طريقاً يلتمس فيه علماً سهّل الله له به طريقاً إلى الجنة","source":"صحيح مسلم","ref":"مسلم 2699","url":"https://sunnah.com/muslim:2699","grade":"صحيح","science":"الحديث"},{"text":"خيركم من تعلّم القرآن وعلّمه","source":"صحيح البخاري","ref":"البخاري 5027","url":"https://sunnah.com/bukhari:5027","grade":"صحيح","science":"الحديث"},{"text":"من غشّنا فليس منّا","source":"صحيح مسلم","ref":"مسلم 101","url":"https://sunnah.com/muslim:101","grade":"صحيح","science":"الحديث"},{"text":"المؤمن القوي خير وأحبّ إلى الله من المؤمن الضعيف، وفي كلٍّ خير","source":"صحيح مسلم","ref":"مسلم 2664","url":"https://sunnah.com/muslim:2664","grade":"صحيح","science":"الحديث"},{"text":"تبسّمك في وجه أخيك صدقة","source":"سنن الترمذي","ref":"الترمذي 1956","url":"https://sunnah.com/tirmidhi:1956","grade":"حسن","science":"الحديث"},{"text":"الإيمان بضع وسبعون شعبة، والحياء شعبة من الإيمان","source":"صحيح البخاري","ref":"البخاري 9 — ومسلم 35","url":"https://sunnah.com/bukhari:9","grade":"صحيح","science":"الحديث"},{"text":"لا ضرر ولا ضرار","source":"سنن ابن ماجه","ref":"ابن ماجه 2341 (حسن، وله شواهد)","url":"https://sunnah.com/ibnmajah:2341","grade":"حسن","science":"الحديث"},{"text":"رضا الربّ في رضا الوالد، وسخط الربّ في سخط الوالد","source":"سنن الترمذي","ref":"الترمذي 1899 (صححه ابن حبان والحاكم)","url":"https://sunnah.com/tirmidhi:1899","grade":"حسن","science":"الحديث"},{"text":"طلب العلم فريضة على كل مسلم","source":"سنن ابن ماجه","ref":"ابن ماجه 224 (مختلف فيه، حسّنه بعض أهل العلم)","url":"https://sunnah.com/ibnmajah:224","grade":"حسن (مختلف فيه)","science":"الحديث"},{"text":"اطلبوا العلم ولو بالصين","source":"حديث مشهور على الألسنة","ref":"ضعيف جداً — لا يثبت عن النبي ﷺ (حكم عليه جمعٌ من الحفّاظ بالضعف)","url":"https://dorar.net","grade":"ضعيف جداً — لا يصح","science":"الحديث"},{"text":"تُوفِّي رسول الله ﷺ وهو ابن ثلاث وستين سنة","source":"صحيح البخاري","ref":"البخاري 3536 — ومسلم 2349","url":"https://sunnah.com/bukhari:3536","grade":"صحيح","science":"السيرة"},{"text":"قالت عائشة رضي الله عنها: فكانت آخر كلمة تكلّم بها النبي ﷺ: اللهم الرفيق الأعلى","source":"صحيح البخاري","ref":"البخاري 4463","url":"https://sunnah.com/bukhari:4463","grade":"صحيح","science":"السيرة"},{"text":"توفّي النبي محمد ﷺ يوم الاثنين من شهر ربيع الأول سنة 11 للهجرة بالمدينة المنوّرة، في بيت عائشة رضي الله عنها، بعد مرضٍ اشتدّ به أياماً، وعمره 63 سنة.","source":"عيّنة سيرة (للعرض)","ref":"ملخّص من كتب السيرة المعتمدة","url":"","grade":null,"science":"السيرة"},{"text":"بدأ مرض النبي ﷺ في بيت ميمونة رضي الله عنها، فاستأذن أزواجه أن يُمرَّض في بيت عائشة فأذنّ له، فانتقل إليه واشتدّ به الوجع.","source":"صحيح البخاري","ref":"من حديث عائشة — البخاري","url":"https://sunnah.com/bukhari:4450","grade":"صحيح","science":"السيرة"},{"text":"اشتدّ بالنبي ﷺ المرض فجعل يُصلّي بالناس أبو بكر الصديق رضي الله عنه في مرضه، ثم تُوفّي ﷺ ودُفن في حجرة عائشة في الموضع الذي قُبض فيه.","source":"عيّنة سيرة (للعرض)","ref":"ملخّص من الصحيحين وكتب السيرة","url":"","grade":null,"science":"السيرة"},{"text":"اختلف الفقهاء في جلسة الاستراحة (الجلوس اليسير قبل القيام للركعة التالية): استحبّها الشافعية، وذهب الحنفية والمالكية إلى عدم استحبابها، وللحنابلة تفصيل. والمسألة من مسائل الخلاف المعتبَر.","source":"عيّنة فقهية للتوضيح (عرض خلاف)","ref":"مثال توضيحي — راجِع كتب الفقه المعتمدة","url":"","grade":null,"science":"الفقه","madhhab":"الشافعية/الحنفية/المالكية/الحنابلة"},{"text":"اختلف الفقهاء في الجهر بالبسملة في الصلاة الجهرية: فالشافعية يجهرون بها، والحنابلة والأحناف يُسِرّون بها، والمالكية لا يرونها. وكلّها أقوال لأهل السنة بأدلتها.","source":"عيّنة فقهية للتوضيح (عرض خلاف)","ref":"مثال توضيحي — راجِع كتب الفقه المعتمدة","url":"","grade":null,"science":"الفقه","madhhab":"الشافعية/الحنابلة/الأحناف/المالكية"},{"text":"تحري صيام يوم الجمعة منفرداً منهيٌّ عنه؛ فيُستحب أن يُصام معه يومٌ قبله أو بعده، كما دلّ عليه حديث النهي في الصحيحين.","source":"ملخّص فقهي (عيّنة اختبار)","ref":"مبني على حديث البخاري 1985 ومسلم 1144","url":"https://sunnah.com/bukhari:1985","grade":null,"science":"الفقه"}];
+
+/* ---------- جسر أندرويد: فتح رابط خارجي + نسخ نص ---------- */
+function openExt(url){
+  try{ if(window.AndroidApp && AndroidApp.openUrl){ AndroidApp.openUrl(url); return; } }catch(e){}
+  window.open(url,"_blank");
+}
+function fallbackCopy(t){
+  try{ const ta=document.createElement("textarea"); ta.value=t; ta.style.position="fixed"; ta.style.opacity="0";
+    document.body.appendChild(ta); ta.focus(); ta.select(); document.execCommand("copy"); document.body.removeChild(ta); return true;
+  }catch(e){ return false; }
+}
+function copyText(t){
+  try{ if(window.AndroidApp && AndroidApp.copy){ AndroidApp.copy(t); return Promise.resolve(true); } }catch(e){}
+  if(navigator.clipboard && navigator.clipboard.writeText){ return navigator.clipboard.writeText(t).then(()=>true).catch(()=>fallbackCopy(t)); }
+  return Promise.resolve(fallbackCopy(t));
+}
+let _tt=null;
+function toast(msg){
+  const el=document.getElementById("toast"); el.textContent=msg; el.classList.add("on");
+  if(_tt) clearTimeout(_tt); _tt=setTimeout(()=>el.classList.remove("on"),2600);
+}
+
+/* ---------- تطبيع ومُرمِّز لفظي ---------- */
+function normalize(t){
+  if(!t) return "";
+  t = t.normalize("NFKC").replace(/[\u0617-\u061A\u064B-\u0652\u0670\u0640]/g,"");
+  t = t.replace(/[إأآا]/g,"ا").replace(/ى/g,"ي").replace(/ؤ/g,"و").replace(/ئ/g,"ي").replace(/ء/g,"").replace(/ة/g,"ه");
+  t = t.replace(/[\u060C\u061B\u061F\u066A-\u066D\u06D4\u06DD\uFD3E\uFD3F]/g," ");
+  return t.trim();
+}
+const SYN={"مات":"وفاه","موت":"وفاه","موته":"وفاه","توفي":"وفاه","وفاه":"وفاه","وفاته":"وفاه","متوفي":"وفاه",
+  "رسول":"النبي","نبي":"النبي","محمد":"النبي","مصطفي":"النبي",
+  "نيات":"نيه","نوي":"نيه","نيه":"نيه","تعلم":"علم","علما":"علم","يتعلم":"علم","تعليم":"علم"};
+const STOP = new Set(["في","من","الى","علي","عن","مع","هذا","هذه","ذلك","التي","الذي","ما","لا","ان","انه","او","ثم","قد","كل","هو","هي","هل","به","له","لها","كان","يكون","عند","بين","كما","وقد","وهو","وهي","حكم","صحه","عن"]);
+function tokens(t){ return normalize(t).split(/[^\u0600-\u06FF0-9a-zA-Z]+/).filter(x=>x.length>=2 && !STOP.has(x)); }
+function stem(t){
+  if(t.startsWith("ال") && t.length>4) t=t.slice(2);
+  for(const s of ["ات","ون","ين","ها","هم","كم","نا","ه","ة"]){ if(t.endsWith(s)&&t.length-s.length>=3){t=t.slice(0,-s.length);break;} }
+  return SYN[t]||t;
+}
+const DIM=1024;
+function fnv(s){ let h=0x811c9dc5; for(let i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=(h*0x01000193)>>>0; } return h>>>0; }
+function bump(v,f,w){ const h=fnv(f); v[h%DIM]+=w; v[Math.floor(h/DIM)%DIM]+=w*0.5; }
+function vec(text){
+  const v=new Float64Array(DIM); const toks=tokens(text); if(!toks.length) return v;
+  for(const t of toks){
+    bump(v,t,1.0); bump(v,"s:"+stem(t),0.8);
+    const p="^"+t+"$";
+    for(const n of [3,4]) for(let i=0;i<=p.length-n;i++) bump(v,"g"+n+":"+p.slice(i,i+n),0.25);
+  }
+  let nr=0; for(const x of v) nr+=x*x; nr=Math.sqrt(nr)||1;
+  for(let i=0;i<DIM;i++) v[i]/=nr; return v;
+}
+function cos(a,b){ let s=0; for(let i=0;i<DIM;i++) s+=a[i]*b[i]; return s; }
+const CVECS = CORPUS.map(p=>vec(p.text));
+function stemsOf(t){ return new Set(tokens(t).map(stem)); }
+function search(q,k=5,min=0.02){
+  const qv=vec(q); const qs=stemsOf(q);
+  return CORPUS.map((p,i)=>({p,score:cos(qv,CVECS[i])}))
+    .filter(x=>x.score>=min)
+    .filter(x=>[...stemsOf(x.p.text)].some(s=>qs.has(s)))
+    .sort((a,b)=>b.score-a.score).slice(0,k).map(x=>x.p);
+}
+function route(q){
+  const n=normalize(q);
+  if(/ميراث|مواريث|فرائض|تركه|ورثه/.test(n)) return "mirath";
+  if(/زكاه|نصاب/.test(n)) return "zakat";
+  return "search";
+}
+function gradeClass(g){ if(!g) return ""; if(g.includes("ضعيف")||g.includes("لا يصح")) return "g-daif"; if(g.includes("حسن")) return "g-hasan"; return "g-ok"; }
+function esc(s){ return (s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+
+/* ---------- روابط المصادر الموثوقة (بحسب السؤال) ---------- */
+function enc(q){ return encodeURIComponent(q); }
+function trustedLinks(q){
+  const e=enc(q);
+  return [
+    ["الدرر السنية — البحث الشامل","https://dorar.net/search?q="+e],
+    ["السنة.كوم — بحث الحديث","https://sunnah.com/search?q="+e],
+    ["Quran.com — القرآن والتفسير","https://quran.com/search?q="+e],
+    ["المكتبة الشاملة","https://www.google.com/search?q="+e+"%20site:shamela.ws"],
+    ["جامع الكتب الإسلامية","https://www.google.com/search?q="+e+"%20site:ketabonline.com"],
+    ["إسلام ويب — فتاوى","https://www.google.com/search?q="+e+"%20site:islamweb.net"],
+    ["الإسلام سؤال وجواب","https://www.google.com/search?q="+e+"%20site:islamqa.info"],
+    ["دار الإسلام (IslamHouse)","https://www.google.com/search?q="+e+"%20site:islamhouse.com"],
+    ["دائرة الإفتاء الأردنية","https://www.google.com/search?q="+e+"%20site:aliftaa.jo"],
+    ["المكتبة الوقفية","https://www.google.com/search?q="+e+"%20site:waqfeya.net"],
+    ["نداء الإيمان","https://www.google.com/search?q="+e+"%20site:al-eman.com"]
+  ];
+}
+const AITOOLS=[
+  ["Claude","https://claude.ai/new?q="],
+  ["ChatGPT","https://chatgpt.com/?q="],
+  ["Gemini","https://gemini.google.com/app"],
+  ["DeepSeek","https://chat.deepseek.com/"]
+];
+
+/* ---------- عرض نتائج البحث (مستقلّ) ---------- */
+function render(q){
+  const out=document.getElementById("out"); out.innerHTML="";
+  const intent=route(q);
+  const box=document.createElement("div"); box.className="box";
+  box.innerHTML='<span class="chip">نوع السؤال: '+({mirath:"مواريث",zakat:"زكاة",search:"بحث في المصادر"})[intent]+'</span>';
+  out.appendChild(box);
+  if(intent==="mirath"){ box.innerHTML+='<p class="note" style="margin-top:12px">هذا سؤال مواريث — استخدم «حاسبة المواريث» الحتمية (التبويب أعلاه).</p>'; return; }
+  if(intent==="zakat"){ box.innerHTML+='<p class="note" style="margin-top:12px">لحساب الزكاة استخدم «حاسبة الزكاة» الحتمية (التبويب أعلاه).</p>'; return; }
+
+  const matches=search(q,5);
+  if(matches.length){
+    const h=document.createElement("h3"); h.textContent="من المصادر الموثوقة"; h.style.color="#1F4E66"; h.style.margin="12px 0 4px"; box.appendChild(h);
+    matches.forEach(p=>{
+      const d=document.createElement("div"); d.className="passage";
+      let meta='<div class="meta">'+esc(p.source||"")+(p.ref?' — '+esc(p.ref):"");
+      if(p.grade){ meta+=' <span class="grade '+gradeClass(p.grade)+'">'+esc(p.grade)+'</span>'; }
+      if(p.url){ meta+=' · <a href="#" data-u="'+esc(p.url)+'" class="golnk">فتح المصدر</a>'; }
+      meta+='</div>';
+      let madh = p.madhhab ? '<div class="madhhab">'+esc(p.madhhab)+'</div>' : "";
+      d.innerHTML='<div class="txt">'+esc(p.text)+'</div>'+meta+madh;
+      box.appendChild(d);
+    });
+  } else {
+    const ab=document.createElement("div"); ab.className="abstain"; ab.style.marginTop="12px";
+    ab.textContent="لم أجد نصاً مطابقاً في مُدوّنة التطبيق المحلية. ابحث عن سؤالك مباشرةً في المصادر الموثوقة عبر الروابط التالية:";
+    box.appendChild(ab);
+  }
+
+  // روابط المصادر الموثوقة (دائماً)
+  const sb=document.createElement("div"); sb.className="srcblock";
+  sb.innerHTML='<h3>ابحث عن سؤالك في المصادر الموثوقة</h3>';
+  const lr=document.createElement("div"); lr.className="lnkrow";
+  trustedLinks(q).forEach(([name,url])=>{
+    const b=document.createElement("button"); b.className="lnk"; b.textContent=name;
+    b.addEventListener("click",()=>openExt(url));
+    lr.appendChild(b);
+  });
+  sb.appendChild(lr); box.appendChild(sb);
+
+  // أدوات ذكاء اصطناعي عامة (خارج قيد المصادر)
+  const ai=document.createElement("div"); ai.className="aiblock";
+  ai.innerHTML='<div class="lbl">⚠️ أدوات ذكاء اصطناعي عامة — خارج قيد المصادر الموثوقة وقد تخطئ؛ تحقّق قبل اعتمادها ولا تعتمدها في دينك قبل الرجوع لأهل العلم. يُنسَخ سؤالك تلقائياً لتلصقه في المحادثة.</div>';
+  const air=document.createElement("div"); air.className="lnkrow";
+  const enrich=q+"\n\n(أجب في سياق إسلامي على منهج أهل السنة والجماعة، واذكر مصادرك صراحةً، وقد تخطئ فنبّه على ذلك.)";
+  AITOOLS.forEach(([name,base])=>{
+    const b=document.createElement("button"); b.className="ai"; b.textContent="اسأل "+name;
+    const url = base.endsWith("=") ? base+enc(q) : base;
+    b.addEventListener("click",()=>{ copyText(enrich).then(ok=>{ toast(ok?("نُسخ سؤالك — الصقه في "+name):("افتح "+name+" والصق سؤالك")); openExt(url); }); });
+    air.appendChild(b);
+  });
+  ai.appendChild(air); box.appendChild(ai);
+}
+
+/* ---------- حاسبة الزكاة ---------- */
+function zakat(){
+  const amount=parseFloat(document.getElementById("z-amount").value)||0;
+  const gold=parseFloat(document.getElementById("z-gold").value)||0;
+  const useSilver=document.getElementById("z-silver").checked;
+  const silverp=parseFloat(document.getElementById("z-silverp").value)||0;
+  const nisab = useSilver && silverp>0 ? 595*silverp : 85*gold;
+  const basis = useSilver && silverp>0 ? "نصاب الفضة (595غ)" : "نصاب الذهب (85غ)";
+  const reached = amount>=nisab;
+  const due = reached ? Math.round(amount*0.025*100)/100 : 0;
+  document.getElementById("z-out").innerHTML='<div class="box result">'+
+    '<p>المبلغ: <b>'+amount+'</b> — '+basis+': <b>'+Math.round(nisab*100)/100+'</b></p>'+
+    '<p>'+(reached?'بلغ النصاب ✓':'لم يبلغ النصاب')+' — الزكاة المستحقة: <b>'+due+'</b> (2.5% ربع العشر)</p>'+
+    '<p class="note">بشرط بلوغ الحول (مرور سنة هجرية). للحالات الخاصة راجع أهل العلم.</p></div>';
+}
+
+/* ---------- حاسبة المواريث ---------- */
+function gcd(a,b){a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b];}return a||1;}
+function Fr(n,d){d=d===undefined?1:d; if(d<0){n=-n;d=-d;} const g=gcd(n,d); return {n:n/g,d:d/g};}
+const Fadd=(x,y)=>Fr(x.n*y.d+y.n*x.d,x.d*y.d), Fsub=(x,y)=>Fr(x.n*y.d-y.n*x.d,x.d*y.d),
+      Fmul=(x,y)=>Fr(x.n*y.n,x.d*y.d), Fdiv=(x,y)=>Fr(x.n*y.d,x.d*y.n),
+      Fcmp=(x,y)=>x.n*y.d-y.n*x.d, Fdec=x=>x.n/x.d, Fstr=x=>x.n+"/"+x.d;
+const LAB={husband:"الزوج",wife:"الزوجة",father:"الأب",mother:"الأم",grandfather:"الجدّ (أبو الأب)",gm_maternal:"الجدّة لأم",gm_paternal:"الجدّة لأب",son:"الأبناء",daughter:"البنات",grandson:"أبناء الابن",granddaughter:"بنات الابن",full_brother:"الإخوة الأشقاء",full_sister:"الأخوات الشقيقات",paternal_brother:"الإخوة لأب",paternal_sister:"الأخوات لأب",maternal_sibling:"الإخوة لأم"};
+const MKEYS=["husband","wife","father","mother","grandfather","gm_maternal","gm_paternal","son","daughter","grandson","granddaughter","full_brother","full_sister","paternal_brother","paternal_sister","maternal_sibling"];
+let MESTATE=0;
+function mawarith(H){
+  const h={}; for(const k of MKEYS){ const val=+H[k]||0; if(val>0) h[k]=val; }
+  if(h.husband&&h.wife) return {status:"error",message:"لا يجتمع زوج وزوجة في تركة واحدة."};
+  if(!Object.keys(h).length) return {status:"error",message:"لم تُحدَّد ورثة."};
+  const g=k=>h[k]||0;
+  const son=g("son"),daughter=g("daughter"),grandson=g("grandson"),granddaughter=g("granddaughter");
+  const father=g("father"),mother=g("mother");
+  const gf = father===0 ? g("grandfather") : 0;
+  const fb=g("full_brother"),fs=g("full_sister"),pb=g("paternal_brother"),ps=g("paternal_sister"),ms=g("maternal_sibling");
+  const sib_total=fb+fs+pb+ps+ms;
+  if(gf>0 && (fb+fs+pb+ps)>0) return {status:"needs_specialist",message:"اجتماع الجدّ مع الإخوة (الأشقاء/لأب) من مسائل الخلاف المشهور بين الصحابة والأئمة — تحتاج متخصّص فرائض."};
+  const male_desc=son>0||grandson>0, fem_desc=daughter>0||granddaughter>0, descendant=male_desc||fem_desc;
+  const male_asc=father>0||gf>0;
+  let sh={}, notes=[];
+  const onlyPS = father>0&&mother>0&&!descendant&&sib_total===0&&gf===0&&g("gm_maternal")===0&&g("gm_paternal")===0 && ((!!h.husband)^(!!h.wife)) && Object.keys(h).every(k=>["husband","wife","father","mother"].includes(k));
+  if(onlyPS){
+    if(h.husband) sh.husband=Fr(1,2); else sh.wife=Fr(1,4);
+    let rem=Fsub(Fr(1),Object.values(sh).reduce(Fadd,Fr(0)));
+    sh.mother=Fmul(rem,Fr(1,3)); sh.father=Fsub(rem,sh.mother);
+    notes.push("مسألة عُمَرية: الأم ثلث الباقي بعد الزوج/الزوجة، والأب الباقي تعصيباً.");
+    return finalize(sh,h,notes);
+  }
+  if(h.husband) sh.husband=descendant?Fr(1,4):Fr(1,2);
+  if(h.wife) sh.wife=descendant?Fr(1,8):Fr(1,4);
+  if(mother>0) sh.mother=(descendant||sib_total>=2)?Fr(1,6):Fr(1,3);
+  let gmElig=[];
+  if(mother===0){ if(g("gm_maternal")>0) gmElig.push("gm_maternal"); if(g("gm_paternal")>0&&father===0&&gf===0) gmElig.push("gm_paternal"); }
+  if(gmElig.length){ const each=Fdiv(Fr(1,6),Fr(gmElig.length)); for(const k of gmElig) sh[k]=each; notes.push("الجدّة (فأكثر) لها السدس يُقسَم بالتساوي عند تعدّد الوارثات."); }
+  if(son===0&&daughter>0) sh.daughter = daughter===1?Fr(1,2):Fr(2,3);
+  let gd_asaba=false;
+  if(son===0&&granddaughter>0){
+    if(grandson>0) gd_asaba=true;
+    else if(daughter===0) sh.granddaughter = granddaughter===1?Fr(1,2):Fr(2,3);
+    else if(daughter===1) sh.granddaughter=Fr(1,6);
+  }
+  let father_asaba=false, gf_asaba=false;
+  const asc = father>0?"father":(gf>0?"grandfather":null);
+  if(asc){
+    if(male_desc) sh[asc]=Fr(1,6);
+    else if(fem_desc){ sh[asc]=Fr(1,6); if(asc==="father") father_asaba=true; else gf_asaba=true; }
+    else { if(asc==="father") father_asaba=true; else gf_asaba=true; }
+  }
+  if(ms>0 && !(descendant||male_asc)) sh.maternal_sibling = ms===1?Fr(1,6):Fr(1,3);
+  const full_blocked = male_desc||father>0||gf>0;
+  let fb_asaba=false, fs_asaba_ghayr=false, fs_fard=false;
+  if(!full_blocked){
+    if(fb>0) fb_asaba=true;
+    else if(fem_desc){ if(fs>0) fs_asaba_ghayr=true; }
+    else { if(fs>0){ sh.full_sister = fs===1?Fr(1,2):Fr(2,3); fs_fard=true; } }
+  }
+  const pat_blocked = male_desc||father>0||gf>0||fb>0||fs_asaba_ghayr;
+  let pb_asaba=false, ps_asaba_ghayr=false;
+  if(!pat_blocked && (pb>0||ps>0)){
+    if(fs_fard && fs>=2){ if(pb>0) pb_asaba=true; }
+    else if(fs_fard && fs===1){ if(pb>0) pb_asaba=true; else if(ps>0) sh.paternal_sister=Fr(1,6); }
+    else { if(pb>0) pb_asaba=true; else if(fem_desc){ if(ps>0) ps_asaba_ghayr=true; } else { if(ps>0) sh.paternal_sister = ps===1?Fr(1,2):Fr(2,3); } }
+  }
+  let fixed=Object.values(sh).reduce(Fadd,Fr(0));
+  if(Fcmp(fixed,Fr(1))>0){ for(const k in sh) sh[k]=Fdiv(sh[k],fixed); notes.push("حصل عَوْل (زادت الفروض على التركة) فنُسِبت الأنصبة إلى مجموعها."); return finalize(sh,h,notes); }
+  let residue=Fsub(Fr(1),fixed);
+  const sumSh=()=>Object.values(sh).reduce(Fadd,Fr(0));
+  function splitR(arr){ const tot=arr.reduce((a,x)=>a+x[1],0); if(!tot) return false; for(const x of arr) sh[x[0]]=Fadd(sh[x[0]]||Fr(0),Fmul(residue,Fr(x[1],tot))); return true; }
+  let assigned=false;
+  if(Fcmp(residue,Fr(0))>0){
+    if(son>0){ splitR([["son",2*son],["daughter",daughter]]); notes.push("الأبناء عصبة: للذكر مثل حظ الأنثيين."); assigned=true; }
+    else if(grandson>0){ splitR([["grandson",2*grandson],["granddaughter",granddaughter]]); notes.push("أبناء الابن عصبة: للذكر مثل حظ الأنثيين."); assigned=true; }
+    else if(father_asaba){ sh.father=Fadd(sh.father||Fr(0),residue); assigned=true; }
+    else if(gf_asaba){ sh.grandfather=Fadd(sh.grandfather||Fr(0),residue); assigned=true; }
+    else if(fb_asaba){ splitR([["full_brother",2*fb],["full_sister",fs]]); notes.push("الإخوة الأشقاء عصبة: للذكر مثل حظ الأنثيين."); assigned=true; }
+    else if(fs_asaba_ghayr){ sh.full_sister=Fadd(sh.full_sister||Fr(0),residue); notes.push("الأخوات الشقيقات عصبة مع الغير (مع البنات/بنات الابن)."); assigned=true; }
+    else if(pb_asaba){ splitR([["paternal_brother",2*pb],["paternal_sister",ps]]); notes.push("الإخوة لأب عصبة: للذكر مثل حظ الأنثيين."); assigned=true; }
+    else if(ps_asaba_ghayr){ sh.paternal_sister=Fadd(sh.paternal_sister||Fr(0),residue); notes.push("الأخوات لأب عصبة مع الغير."); assigned=true; }
+    else if(gd_asaba){ splitR([["grandson",2*grandson],["granddaughter",granddaughter]]); assigned=true; }
+  }
+  let left=Fsub(Fr(1),sumSh());
+  if(Fcmp(left,Fr(0))>0 && !assigned){
+    const keys=Object.keys(sh).filter(k=>k!=="husband"&&k!=="wife");
+    const base=keys.map(k=>sh[k]).reduce(Fadd,Fr(0));
+    if(Fcmp(base,Fr(0))>0){ for(const k of keys) sh[k]=Fadd(sh[k],Fmul(left,Fdiv(sh[k],base))); notes.push("لا عصبة، فرُدّ الفائض على أصحاب الفروض (عدا الزوجين) بنسبة فروضهم."); }
+  }
+  return finalize(sh,h,notes);
+}
+function finalize(sh,h,notes){
+  const rows=[];
+  for(const kf of Object.entries(sh)){ const k=kf[0], f=kf[1];
+    if(Fcmp(f,Fr(0))<=0) continue;
+    const c=h[k]||1; const per=Fdiv(f,Fr(c)); const gd=Fdec(f), ed=Fdec(per);
+    const row={heir:LAB[k],count:c,gf:Fstr(f),gp:Math.round(gd*1e4)/100,ef:Fstr(per),ep:Math.round(ed*1e4)/100};
+    if(MESTATE>0){ row.ga=Math.round(gd*MESTATE*100)/100; row.ea=Math.round(ed*MESTATE*100)/100; }
+    rows.push(row);
+  }
+  return {status:"ok",rows,notes};
+}
+function renderMirath(){
+  MESTATE=parseFloat(v("m-estate"))||0;
+  const H={}; for(const k of MKEYS) H[k]=+v("m-"+k)||0;
+  const r=mawarith(H); const out=document.getElementById("m-out");
+  if(r.status!=="ok"){ out.innerHTML='<div class="box"><p class="note">'+(r.status==="needs_specialist"?"⚠️ ":"")+(r.message||"")+'</p></div>'; return; }
+  const money=MESTATE>0;
+  let t='<div class="box result"><table><tr><th>الوارث</th><th>العدد</th><th>النصيب (كسر)</th><th>نسبة المجموعة</th><th>نسبة الفرد</th>'+(money?'<th>مبلغ المجموعة</th><th>مبلغ كل فرد</th>':'')+'</tr>';
+  r.rows.forEach(x=>{ t+='<tr><td>'+x.heir+'</td><td>'+x.count+'</td><td>'+x.gf+'</td><td>'+x.gp+'%</td><td>'+x.ep+'%</td>'+(money?'<td>'+x.ga.toLocaleString()+'</td><td>'+x.ea.toLocaleString()+'</td>':'')+'</tr>'; });
+  t+='</table>';
+  t+='<p class="note">'+(money?('قيمة التركة: '+MESTATE.toLocaleString()+' دينار (بعد إخراج الديون والوصية). '):'الجدول يعرض النسب؛ أدخل قيمة التركة أعلاه لحساب المبلغ لكل وارث. ')+'</p>';
+  if(r.notes.length) t+='<p class="note">'+r.notes.join("<br>")+'</p>';
+  t+='<p class="note">مستند: الفروض المقدّرة في سورة النساء (11-12، 176) وقواعد التعصيب والعَوْل والردّ. نموذج تعليمي — راجِع متخصص فرائض قبل قسمة فعلية.</p></div>';
+  out.innerHTML=t;
+}
+function v(id){return document.getElementById(id).value;}
+
+/* ---------- تبويبات وأحداث ---------- */
+document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>{
+  document.querySelectorAll(".tab").forEach(x=>x.classList.remove("on"));
+  document.querySelectorAll(".panel").forEach(x=>x.classList.remove("on"));
+  b.classList.add("on"); document.getElementById("p-"+b.dataset.p).classList.add("on");
+}));
+document.getElementById("ask").addEventListener("click",()=>{const q=document.getElementById("q").value.trim(); if(q) render(q);});
+document.getElementById("q").addEventListener("keydown",e=>{if(e.ctrlKey&&e.key==="Enter"){const q=e.target.value.trim(); if(q) render(q);}});
+document.getElementById("out").addEventListener("click",e=>{ const a=e.target.closest(".golnk"); if(a){ e.preventDefault(); openExt(a.dataset.u); } });
+document.getElementById("z-go").addEventListener("click",zakat);
+document.getElementById("m-go").addEventListener("click",renderMirath);
+["z-amount","z-gold","z-silver","z-silverp"].forEach(id=>document.getElementById(id).addEventListener("input",zakat));
+["husband","wife","father","mother","grandfather","gm_maternal","gm_paternal","son","daughter","grandson","granddaughter","full_brother","full_sister","paternal_brother","paternal_sister","maternal_sibling","estate"].forEach(k=>document.getElementById("m-"+k).addEventListener("input",renderMirath));
+</script>
+</body>
+</html>
