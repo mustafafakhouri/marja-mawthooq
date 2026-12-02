@@ -18,8 +18,8 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+      # ملاحظة: منصّة ubuntu-latest تأتي بـ Android SDK مُثبَّتاً مسبقاً مع قبول التراخيص،
+      # لذا لا نحتاج خطوة setup-android (التي تفشل حالياً بطلب حزمة tools الملغاة).
 
       - name: Grant execute permission for gradlew
         run: chmod +x ./gradlew
