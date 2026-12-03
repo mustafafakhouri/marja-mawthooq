@@ -74,6 +74,7 @@
   .enable{background:#fff7e6;border:1px solid #f0d79a;border-radius:12px;padding:12px 14px;color:#8a5a00;font-size:14px;margin-top:4px;cursor:pointer}
   .enable b{color:#6b4700}
   details.ev{margin-top:12px} details.ev>summary{cursor:pointer;color:#1F4E66;font-weight:bold;font-size:15px;padding:6px 0}
+  .tafsir{margin-top:8px;background:#f1f7f1;border-right:3px solid #2b7a2b;border-radius:8px;padding:8px 10px;font-size:14px;color:#34503a;line-height:1.8}
   #toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#1F4E66;color:#fff;
          padding:10px 18px;border-radius:999px;font-size:14px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:50}
   #toast.on{opacity:1}
@@ -225,6 +226,7 @@
       <p class="note">لتحصل على إجابةٍ كاملةٍ مُركّبة من المصادر (لا مجرّد حديث أو آية)، يحتاج التطبيق مفتاحاً مجانياً من Google Gemini. تُدخله مرّة واحدة ويُحفظ في جهازك فقط.</p>
       <div class="fld" style="margin-top:10px"><label>مفتاح Gemini (مجاني)</label><input type="password" id="set-key" placeholder="ألصق المفتاح هنا (AIza...)"></div>
       <div class="fld" style="margin-top:10px"><label>اسم النموذج (اختياري — اتركه فارغاً للأفضل تلقائياً)</label><input type="text" id="set-model" placeholder="gemini-2.0-flash"></div>
+      <div class="fld" style="margin-top:10px"><label>رابط الخادم الوسيط (اختياري — يفتح مصادر أوسع كالسنة.كوم ويُخفي المفتاح)</label><input type="text" id="set-backend" placeholder="https://your-project.vercel.app/api/ask"></div>
       <div class="row">
         <button class="go" id="set-save">حفظ</button>
         <button class="lnk" id="set-help">كيف أحصل على مفتاح مجاني؟</button>
@@ -422,7 +424,15 @@ async function fetchQuran(q){
     if(!r.ok) return [];
     const j=await r.json();
     const m=(j&&j.data&&j.data.matches)||[];
-    return m.slice(0,5).map(function(x){ return {text:x.text||"",surah:(x.surah&&x.surah.name)||"",snum:(x.surah&&x.surah.number)||0,ayah:x.numberInSurah||0}; });
+    const ayat=m.slice(0,5).map(function(x){ return {text:x.text||"",surah:(x.surah&&x.surah.name)||"",snum:(x.surah&&x.surah.number)||0,ayah:x.numberInSurah||0,tafsir:""}; });
+    // إثراء أعلى آيتين بتفسير الميسّر (مجاني)
+    await Promise.all(ayat.slice(0,2).map(async function(a){
+      try{ const c2=withTimeout(10000);
+        const rr=await fetch("https://api.alquran.cloud/v1/ayah/"+a.snum+":"+a.ayah+"/ar.muyassar",{signal:c2.signal});
+        if(rr.ok){ const jj=await rr.json(); a.tafsir=(jj&&jj.data&&jj.data.text)||""; }
+      }catch(e){}
+    }));
+    return ayat;
   }catch(e){ return null; }
 }
 
@@ -464,7 +474,7 @@ const SYS_PROMPT = "أنت «مرجع موثوق»، مساعدٌ عالِمٌ �
 
 function buildEvidenceText(quran,dorar){
   let s="";
-  if(quran&&quran.length){ s+="\n[آياتٌ قرآنية ذات صلة]\n"; quran.forEach(function(a){ s+="- سورة "+a.surah+" ("+a.snum+":"+a.ayah+"): "+a.text+"\n"; }); }
+  if(quran&&quran.length){ s+="\n[آياتٌ قرآنية ذات صلة]\n"; quran.forEach(function(a){ s+="- سورة "+a.surah+" ("+a.snum+":"+a.ayah+"): "+a.text+(a.tafsir?(" | التفسير الميسّر: "+a.tafsir):"")+"\n"; }); }
   if(dorar&&dorar.length){ s+="\n[أحاديثُ من موسوعة الدرر السنية]\n"; dorar.forEach(function(h){ s+="- «"+h.text+"» — الراوي: "+(h.rawi||"؟")+"، المحدّث: "+(h.muh||"؟")+"، المصدر: "+(h.src||"؟")+"، الدرجة: "+(h.grade||"غير مذكورة")+"\n"; }); }
   return s||"(لم تُسترجَع أدلة مباشرة؛ استكمل من علم أهل السنة.)";
 }
@@ -515,7 +525,8 @@ function renderEvidence(container,quran,dorar,local,showAbstain){
     quran.forEach(function(a){
       const d=document.createElement("div"); d.className="passage quranp";
       const url="https://quran.com/"+a.snum+"/"+a.ayah;
-      d.innerHTML='<div class="txt">'+esc(a.text)+'</div><div class="meta">سورة '+esc(a.surah)+' — الآية '+a.ayah+' · <a href="#" class="golnk" data-u="'+url+'">فتح في Quran.com</a></div>';
+      const taf=a.tafsir?'<div class="tafsir"><b>التفسير (الميسّر):</b> '+esc(a.tafsir)+'</div>':'';
+      d.innerHTML='<div class="txt">'+esc(a.text)+'</div><div class="meta">سورة '+esc(a.surah)+' — الآية '+a.ayah+' · <a href="#" class="golnk" data-u="'+url+'">فتح في Quran.com</a></div>'+taf;
       sec.appendChild(d);
     });
     container.appendChild(sec);
@@ -562,7 +573,30 @@ function renderEvidence(container,quran,dorar,local,showAbstain){
   return any;
 }
 
-/* ---------- عرض نتائج البحث: مساعد ذكي (إن وُجد مفتاح) أو عرض مصادر ---------- */
+/* ---------- نداء الخادم الوسيط ---------- */
+async function askBackend(url,q){
+  try{
+    let ep=url.replace(/\/+$/,"");
+    if(!/\/ask$/.test(ep)) ep=ep+"/api/ask";
+    const c=withTimeout(45000);
+    const r=await fetch(ep,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({question:q}),signal:c.signal});
+    if(!r.ok) return {ok:false,error:"HTTP "+r.status};
+    const j=await r.json();
+    if(j&&j.answer) return {ok:true,answer:j.answer,evidence:j.evidence||{}};
+    return {ok:false,error:(j&&j.error)||"رد غير متوقع من الخادم"};
+  }catch(e){ return {ok:false,error:(e&&e.name==="AbortError")?"انتهت مهلة الخادم":((e&&e.message)||"خطأ")}; }
+}
+function renderAnswerBlock(wrap,answerText,quran,dorar,local){
+  const abox=document.createElement("div"); abox.className="box";
+  abox.innerHTML='<div class="answer"><div class="ansh">الجواب — على منهج أهل السنة والجماعة</div>'+mdToHtml(answerText)+'</div>';
+  wrap.appendChild(abox);
+  const ev=document.createElement("details"); ev.className="ev";
+  const sm=document.createElement("summary"); sm.textContent="الأدلة والمصادر المسترجَعة"; ev.appendChild(sm);
+  const evbody=document.createElement("div"); renderEvidence(evbody,quran,dorar,local,false); ev.appendChild(evbody);
+  const evwrap=document.createElement("div"); evwrap.className="box"; evwrap.appendChild(ev); wrap.appendChild(evwrap);
+}
+
+/* ---------- عرض نتائج البحث: خادم وسيط ← مساعد ذكي ← عرض مصادر ---------- */
 async function render(q){
   const out=document.getElementById("out"); out.innerHTML="";
   const intent=route(q);
@@ -573,7 +607,28 @@ async function render(q){
   if(intent==="zakat"){ head.innerHTML+='<p class="note" style="margin-top:12px">لحساب الزكاة استخدم «حاسبة الزكاة» (التبويب أعلاه).</p>'; return; }
 
   const local=search(q,3);
+  const backend=getSetting("mm_backend","").trim();
   const smart=hasKey();
+
+  // 1) الخادم الوسيط (إن وُجد) — يسترجع مصادر أوسع ويُركّب الجواب
+  if(backend){
+    const loader0=document.createElement("div"); loader0.className="box"; loader0.id="loader";
+    loader0.innerHTML='<div class="loading"><span class="spinner"></span> يُحضّر الجواب الشامل عبر الخادم…</div>';
+    out.appendChild(loader0);
+    const rb=await askBackend(backend,q);
+    const l0=document.getElementById("loader"); if(l0) l0.remove();
+    if(rb.ok){
+      const ev=rb.evidence||{};
+      const wrap=document.createElement("div");
+      renderAnswerBlock(wrap,rb.answer,ev.quran||[],ev.hadith||ev.dorar||[],local);
+      out.appendChild(wrap);
+      const extra0=document.createElement("div"); extra0.className="box"; appendSourceLinks(extra0,q); appendAITools(extra0,q); out.appendChild(extra0);
+      return;
+    }
+    const warn=document.createElement("div"); warn.className="box";
+    warn.innerHTML='<div class="abstain">تعذّر الخادم الوسيط ('+esc(rb.error)+') — جارٍ المتابعة بالمصادر المباشرة…</div>';
+    out.appendChild(warn);
+  }
 
   const loader=document.createElement("div"); loader.className="box"; loader.id="loader";
   loader.innerHTML='<div class="loading"><span class="spinner"></span> '+(smart?"يُحضّر الجواب الشامل من المصادر…":"جارٍ البحث في المصادر الموثوقة…")+'</div>';
@@ -769,13 +824,17 @@ document.getElementById("m-go").addEventListener("click",renderMirath);
 
 /* ---------- أحداث الإعدادات ---------- */
 (function(){
-  const keyEl=document.getElementById("set-key"), modelEl=document.getElementById("set-model"), st=document.getElementById("set-status");
-  keyEl.value=getSetting("mm_gemini_key",""); modelEl.value=getSetting("mm_model","");
-  function refreshStatus(){ st.innerHTML = hasKey()? '<span style="color:#2b7a2b">● الإجابة الذكية مُفعّلة</span>' : '<span style="color:#b23b3b">● غير مُفعّلة — أضِف المفتاح</span>'; }
+  const keyEl=document.getElementById("set-key"), modelEl=document.getElementById("set-model"), backEl=document.getElementById("set-backend"), st=document.getElementById("set-status");
+  keyEl.value=getSetting("mm_gemini_key",""); modelEl.value=getSetting("mm_model",""); backEl.value=getSetting("mm_backend","");
+  function refreshStatus(){
+    const back=getSetting("mm_backend","").trim();
+    if(back){ st.innerHTML='<span style="color:#2b7a2b">● مُفعّل عبر الخادم الوسيط (مصادر أوسع)</span>'; return; }
+    st.innerHTML = hasKey()? '<span style="color:#2b7a2b">● الإجابة الذكية مُفعّلة (مباشرة)</span>' : '<span style="color:#b23b3b">● غير مُفعّلة — أضِف مفتاحاً أو رابط خادم</span>';
+  }
   refreshStatus();
   document.getElementById("set-save").addEventListener("click",function(){
-    setSetting("mm_gemini_key",keyEl.value.trim()); setSetting("mm_model",modelEl.value.trim());
-    refreshStatus(); toast(hasKey()?"تم الحفظ — الإجابة الذكية مُفعّلة":"تم الحفظ");
+    setSetting("mm_gemini_key",keyEl.value.trim()); setSetting("mm_model",modelEl.value.trim()); setSetting("mm_backend",backEl.value.trim());
+    refreshStatus(); toast("تم الحفظ");
   });
   document.getElementById("set-clear").addEventListener("click",function(){
     keyEl.value=""; setSetting("mm_gemini_key",""); refreshStatus(); toast("حُذف المفتاح");

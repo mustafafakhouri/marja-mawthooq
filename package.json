@@ -1,0 +1,7 @@
+{
+  "name": "marja-mawthooq-server",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "الخادم الوسيط لتطبيق مرجع موثوق (Vercel serverless)"
+}

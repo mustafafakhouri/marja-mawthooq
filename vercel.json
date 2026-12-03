@@ -1,0 +1,6 @@
+{
+  "version": 2,
+  "functions": {
+    "api/ask.js": { "maxDuration": 60 }
+  }
+}
