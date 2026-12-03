@@ -8,12 +8,15 @@ import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
+import android.speech.RecognizerIntent;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.Toast;
+
+import java.util.ArrayList;
 
 /**
  * مرجع موثوق — تطبيق WebView يعرض الواجهة المحلّية (app.html) من assets،
@@ -46,6 +49,44 @@ public class MainActivity extends Activity {
                 ClipboardManager cm = (ClipboardManager) ctx.getSystemService(Context.CLIPBOARD_SERVICE);
                 if (cm != null) cm.setPrimaryClip(ClipData.newPlainText("question", text));
             } catch (Exception ignored) { }
+        }
+
+        @JavascriptInterface
+        public void startVoice() {
+            if (ctx instanceof MainActivity) ((MainActivity) ctx).startVoiceInput();
+        }
+    }
+
+    private static final int REQ_VOICE = 1001;
+
+    /** يفتح واجهة التعرّف الصوتي في النظام (عربي) ويعيد النص إلى الصفحة. */
+    public void startVoiceInput() {
+        runOnUiThread(new Runnable() {
+            @Override public void run() {
+                try {
+                    Intent i = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
+                    i.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
+                    i.putExtra(RecognizerIntent.EXTRA_LANGUAGE, "ar");
+                    i.putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, "ar");
+                    i.putExtra(RecognizerIntent.EXTRA_PROMPT, "تكلّم الآن…");
+                    startActivityForResult(i, REQ_VOICE);
+                } catch (Exception e) {
+                    Toast.makeText(MainActivity.this, "خدمة التعرّف الصوتي غير متوفرة على الجهاز", Toast.LENGTH_SHORT).show();
+                    if (webView != null) webView.evaluateJavascript("window.onVoiceError && window.onVoiceError('خدمة الصوت غير متوفرة')", null);
+                }
+            }
+        });
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == REQ_VOICE && resultCode == RESULT_OK && data != null) {
+            ArrayList<String> r = data.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS);
+            if (r != null && !r.isEmpty()) {
+                String safe = r.get(0).replace("\\", "\\\\").replace("'", "\\'").replace("\n", " ").replace("\r", " ");
+                if (webView != null) webView.evaluateJavascript("window.onVoiceResult && window.onVoiceResult('" + safe + "')", null);
+            }
         }
     }
 

@@ -26,6 +26,9 @@
   textarea{min-height:70px;resize:vertical}
   .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px}
   button.go{background:var(--navy);color:#fff;border:0;border-radius:10px;padding:11px 22px;font:inherit;cursor:pointer}
+  button.mic{background:#eef4f7;color:#1F4E66;border:1px solid #dce9ef;border-radius:50%;width:46px;height:46px;font-size:20px;cursor:pointer;line-height:1}
+  button.mic.rec{background:#fdecec;border-color:#f0b4b4;animation:pulse 1s infinite}
+  @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
   .chip{display:inline-block;background:#eef4f7;color:var(--teal);border:1px solid #dce9ef;border-radius:999px;padding:3px 12px;font-size:13px}
   .passage{border:1px solid var(--line);border-right:4px solid var(--teal);border-radius:10px;padding:12px 14px;margin:10px 0;background:#fcfcfa}
   .passage .txt{font-size:17px}
@@ -108,6 +111,7 @@
       <textarea id="q" placeholder="اكتب سؤالك… مثال: ما حكم صيام يوم الجمعة منفرداً؟ — أو: فضل طلب العلم — أو: صحة حديث اطلبوا العلم ولو بالصين"></textarea>
       <div class="row">
         <button class="go" id="ask">ابحث في المصادر الموثوقة</button>
+        <button class="mic" id="mic" title="بحث صوتي" aria-label="بحث صوتي">🎤</button>
       </div>
     </div>
     <div id="out"></div>
@@ -375,12 +379,7 @@ function collapsible(title,open){
 }
 
 /* ---------- مساعدات العرض: زرّ الدرر + أدوات الذكاء (منسدلة) ---------- */
-function appendSourceLinks(box,q){
-  const sb=document.createElement("div"); sb.className="srcblock";
-  const b=document.createElement("button"); b.className="lnk"; b.textContent="🔎 بحث في الدرر السنية (البحث الشامل)";
-  b.addEventListener("click",function(){ openExt("https://dorar.net/search?q="+enc(q)); });
-  sb.appendChild(b); box.appendChild(sb);
-}
+function appendSourceLinks(box,q){ /* أُلغي زرّ «بحث في الدرر السنية» بطلب المستخدم */ }
 function appendAITools(box,q){
   const c=collapsible("🤖 أدوات ذكاء اصطناعي عامة (اضغط للاختيار)",false);
   const warn=document.createElement("div"); warn.className="note"; warn.style.color="#8a5a00"; warn.style.marginBottom="8px";
@@ -519,13 +518,8 @@ async function pickModels(key){
   }catch(e){}
   return ["gemini-2.0-flash","gemini-flash-latest","gemini-2.5-flash","gemini-1.5-flash"];
 }
-async function callGemini(sys,user){
-  const key=getSetting("mm_gemini_key","").trim();
-  const prefer=getSetting("mm_model","").trim();
-  let models=await pickModels(key);
-  if(prefer){ models=[prefer].concat(models.filter(function(m){ return m!==prefer; })); }
-  models=models.slice(0,6);
-  const body=JSON.stringify({
+function geminiBody(sys,user){
+  return JSON.stringify({
     systemInstruction:{parts:[{text:sys}]},
     contents:[{role:"user",parts:[{text:user}]}],
     generationConfig:{temperature:0.3,maxOutputTokens:2048},
@@ -536,25 +530,49 @@ async function callGemini(sys,user){
       {category:"HARM_CATEGORY_DANGEROUS_CONTENT",threshold:"BLOCK_NONE"}
     ]
   });
-  let lastErr="تعذّر الاتصال";
-  for(let i=0;i<models.length;i++){
+}
+async function tryGeminiModels(key,list,body){
+  let lastErr="تعذّر الاتصال", all404=true;
+  for(let i=0;i<list.length;i++){
     try{
       const c=withTimeout(35000);
-      const r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+models[i]+":generateContent?key="+encodeURIComponent(key),
+      const r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+list[i]+":generateContent?key="+encodeURIComponent(key),
         {method:"POST",headers:{"Content-Type":"application/json"},body:body,signal:c.signal});
-      if(r.status===404||r.status===400){ lastErr="النموذج "+models[i]+" غير متاح ("+r.status+")"; continue; }
-      if(r.status===401||r.status===403){ return {ok:false,error:"المفتاح غير صالح أو غير مُفعّل (403). تحقّق من المفتاح في الإعدادات."}; }
-      if(r.status===429){ return {ok:false,error:"تجاوزت الحدّ المجاني مؤقتاً (429). انتظر قليلاً ثم أعد المحاولة."}; }
-      if(!r.ok){ lastErr="خطأ HTTP "+r.status; continue; }
+      if(r.status===404||r.status===400){ lastErr="النموذج "+list[i]+" غير متاح ("+r.status+")"; continue; }
+      if(r.status===401||r.status===403){ return {ok:false,stop:true,error:"المفتاح غير صالح أو غير مُفعّل (403). تحقّق من المفتاح في الإعدادات."}; }
+      if(r.status===429){ return {ok:false,stop:true,error:"تجاوزت الحدّ المجاني مؤقتاً (429). انتظر قليلاً ثم أعد المحاولة."}; }
+      if(!r.ok){ lastErr="خطأ HTTP "+r.status; all404=false; continue; }
       const j=await r.json();
       const cand=j&&j.candidates&&j.candidates[0];
       const t=cand&&cand.content&&cand.content.parts?cand.content.parts.map(function(p){return p.text||"";}).join(""):"";
-      if(t&&t.trim()) return {ok:true,text:t,model:models[i]};
-      lastErr="رجع ردٌّ فارغ من النموذج";
-    }catch(e){ lastErr=(e&&e.name==="AbortError")?"انتهت مهلة الاتصال":((e&&e.message)||"خطأ في الشبكة"); }
+      if(t&&t.trim()) return {ok:true,text:t,model:list[i]};
+      lastErr="رجع ردٌّ فارغ من النموذج"; all404=false;
+    }catch(e){ lastErr=(e&&e.name==="AbortError")?"انتهت مهلة الاتصال":((e&&e.message)||"خطأ في الشبكة"); all404=false; }
   }
-  MODEL_CACHE=null; // أعد الاستعلام عن النماذج في المحاولة القادمة
-  return {ok:false,error:lastErr+" — جرّب مرّة أخرى، أو حدّد اسم نموذج في الإعدادات"};
+  return {ok:false,error:lastErr,all404:all404};
+}
+async function callGemini(sys,user){
+  const key=getSetting("mm_gemini_key","").trim();
+  const prefer=getSetting("mm_model","").trim();
+  const auto=getSetting("mm_model_auto","").trim();
+  const body=geminiBody(sys,user);
+  // محاولة سريعة بالنموذج المحفوظ/الشائع بلا استعلام عن قائمة النماذج (أسرع)
+  let quick=[]; [prefer,auto,"gemini-2.0-flash","gemini-flash-latest","gemini-2.5-flash","gemini-1.5-flash"].forEach(function(m){ if(m&&quick.indexOf(m)<0) quick.push(m); });
+  let r1=await tryGeminiModels(key,quick,body);
+  if(r1.ok){ setSetting("mm_model_auto",r1.model); return r1; }
+  if(r1.stop) return r1;
+  // كلّها 404 ⇒ اكتشف النماذج المتاحة لهذا المفتاح مرّة واحدة ثم أعد المحاولة
+  if(r1.all404){
+    const disc=await pickModels(key);
+    const list=disc.filter(function(m){ return quick.indexOf(m)<0; }).slice(0,6);
+    if(list.length){
+      let r2=await tryGeminiModels(key,list,body);
+      if(r2.ok){ setSetting("mm_model_auto",r2.model); return r2; }
+      if(r2.stop) return r2;
+      return {ok:false,error:(r2.error||r1.error)+" — لا نموذج متاح لمفتاحك"};
+    }
+  }
+  return {ok:false,error:r1.error+" — جرّب مرّة أخرى"};
 }
 
 /* ---------- عرض الأدلة (أقسام المصادر) ---------- */
@@ -857,6 +875,31 @@ document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>{
 }));
 document.getElementById("ask").addEventListener("click",()=>{const q=document.getElementById("q").value.trim(); if(q) render(q);});
 document.getElementById("q").addEventListener("keydown",e=>{if(e.ctrlKey&&e.key==="Enter"){const q=e.target.value.trim(); if(q) render(q);}});
+
+/* ---------- البحث الصوتي ---------- */
+// يستدعيه كود أندرويد الأصلي بعد التعرّف على الكلام
+window.onVoiceResult=function(text){ if(!text) return; const el=document.getElementById("q"); el.value=text; render(text); };
+window.onVoiceError=function(msg){ toast(msg||"تعذّر الإدخال الصوتي"); };
+(function(){
+  const mic=document.getElementById("mic"); if(!mic) return;
+  let webRec=null;
+  mic.addEventListener("click",function(){
+    // 1) تطبيق أندرويد: استخدم التعرّف الصوتي الأصلي
+    if(window.AndroidApp && AndroidApp.startVoice){ try{ AndroidApp.startVoice(); toast("تكلّم الآن…"); }catch(e){ toast("الإدخال الصوتي غير متاح"); } return; }
+    // 2) المتصفّح: Web Speech API
+    const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+    if(SR){
+      try{
+        const r=new SR(); r.lang="ar-SA"; r.interimResults=false; r.maxAlternatives=1;
+        mic.classList.add("rec"); toast("تكلّم الآن…");
+        r.onresult=function(e){ const t=e.results[0][0].transcript; const el=document.getElementById("q"); el.value=t; render(t); };
+        r.onerror=function(){ toast("تعذّر الإدخال الصوتي"); };
+        r.onend=function(){ mic.classList.remove("rec"); };
+        r.start();
+      }catch(e){ mic.classList.remove("rec"); toast("تعذّر بدء الإدخال الصوتي"); }
+    } else { toast("الإدخال الصوتي متاح في تطبيق الأندرويد"); }
+  });
+})();
 document.getElementById("out").addEventListener("click",e=>{ const a=e.target.closest(".golnk"); if(a){ e.preventDefault(); openExt(a.dataset.u); } });
 document.getElementById("z-go").addEventListener("click",zakat);
 document.getElementById("m-go").addEventListener("click",renderMirath);
