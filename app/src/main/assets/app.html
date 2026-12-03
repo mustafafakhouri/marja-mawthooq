@@ -479,11 +479,32 @@ function buildEvidenceText(quran,dorar){
   return s||"(لم تُسترجَع أدلة مباشرة؛ استكمل من علم أهل السنة.)";
 }
 
+let MODEL_CACHE=null;
+// يستعلم من مفتاح المستخدم عن النماذج المتاحة فعلاً (تلافياً لأخطاء 404 على أسماء ثابتة).
+async function pickModels(key){
+  if(MODEL_CACHE&&MODEL_CACHE.length) return MODEL_CACHE.slice();
+  try{
+    const c=withTimeout(12000);
+    const r=await fetch("https://generativelanguage.googleapis.com/v1beta/models?key="+encodeURIComponent(key),{signal:c.signal});
+    if(r.ok){
+      const j=await r.json();
+      let names=((j&&j.models)||[])
+        .filter(function(m){ return m.supportedGenerationMethods&&m.supportedGenerationMethods.indexOf("generateContent")>=0; })
+        .map(function(m){ return (m.name||"").replace(/^models\//,""); })
+        .filter(function(n){ return n&&n.indexOf("embedding")<0&&n.indexOf("aqa")<0&&n.indexOf("imagen")<0; });
+      function score(n){ let s=0; if(/flash/.test(n))s+=100; if(/2\.5/.test(n))s+=40; else if(/2\.0/.test(n))s+=30; else if(/latest/.test(n))s+=20; if(/lite/.test(n))s-=8; if(/pro/.test(n))s+=12; if(/exp|preview/.test(n))s-=5; if(/vision|tts|image|audio|thinking/.test(n))s-=200; return s; }
+      names.sort(function(a,b){ return score(b)-score(a); });
+      if(names.length){ MODEL_CACHE=names; return names.slice(); }
+    }
+  }catch(e){}
+  return ["gemini-2.0-flash","gemini-flash-latest","gemini-2.5-flash","gemini-1.5-flash"];
+}
 async function callGemini(sys,user){
   const key=getSetting("mm_gemini_key","").trim();
   const prefer=getSetting("mm_model","").trim();
-  const models=[]; if(prefer) models.push(prefer);
-  ["gemini-2.0-flash","gemini-2.5-flash","gemini-1.5-flash","gemini-2.0-flash-lite"].forEach(function(m){ if(models.indexOf(m)<0) models.push(m); });
+  let models=await pickModels(key);
+  if(prefer){ models=[prefer].concat(models.filter(function(m){ return m!==prefer; })); }
+  models=models.slice(0,6);
   const body=JSON.stringify({
     systemInstruction:{parts:[{text:sys}]},
     contents:[{role:"user",parts:[{text:user}]}],
@@ -512,7 +533,8 @@ async function callGemini(sys,user){
       lastErr="رجع ردٌّ فارغ من النموذج";
     }catch(e){ lastErr=(e&&e.name==="AbortError")?"انتهت مهلة الاتصال":((e&&e.message)||"خطأ في الشبكة"); }
   }
-  return {ok:false,error:lastErr};
+  MODEL_CACHE=null; // أعد الاستعلام عن النماذج في المحاولة القادمة
+  return {ok:false,error:lastErr+" — جرّب مرّة أخرى، أو حدّد اسم نموذج في الإعدادات"};
 }
 
 /* ---------- عرض الأدلة (أقسام المصادر) ---------- */
@@ -652,9 +674,11 @@ async function render(q){
       const evwrap=document.createElement("div"); evwrap.className="box"; evwrap.appendChild(ev); wrap.appendChild(evwrap);
     }else{
       const er=document.createElement("div"); er.className="box";
-      er.innerHTML='<div class="abstain">تعذّر توليد الجواب الذكي ('+esc((res&&res.error)||"خطأ")+'). إليك الأدلة من المصادر مباشرةً:</div>';
-      wrap.appendChild(er);
-      const evbody=document.createElement("div"); renderEvidence(evbody,quran,dorar,local,true); wrap.appendChild(evbody);
+      er.innerHTML='<div class="abstain">تعذّر توليد الجواب الذكي ('+esc((res&&res.error)||"خطأ")+').</div>';
+      const ev=document.createElement("details"); ev.className="ev";
+      const sm=document.createElement("summary"); sm.textContent="عرض الأدلة من المصادر (اختياري)"; ev.appendChild(sm);
+      const evbody=document.createElement("div"); renderEvidence(evbody,quran,dorar,local,true); ev.appendChild(evbody);
+      er.appendChild(ev); wrap.appendChild(er);
     }
     out.appendChild(wrap);
   }else{

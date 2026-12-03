@@ -96,9 +96,26 @@ function buildEvidence(quran, hadith) {
   return s || "(لم تُسترجَع أدلة مباشرة؛ استكمل من علم أهل السنة.)";
 }
 
+async function listModels(key) {
+  try {
+    const r = await fetchWithTimeout("https://generativelanguage.googleapis.com/v1beta/models?key=" + encodeURIComponent(key), {}, 12000);
+    if (!r.ok) return [];
+    const j = await r.json();
+    let names = ((j && j.models) || [])
+      .filter(function (m) { return m.supportedGenerationMethods && m.supportedGenerationMethods.indexOf("generateContent") >= 0; })
+      .map(function (m) { return (m.name || "").replace(/^models\//, ""); })
+      .filter(function (n) { return n && n.indexOf("embedding") < 0 && n.indexOf("aqa") < 0 && n.indexOf("imagen") < 0; });
+    function score(n) { let s = 0; if (/flash/.test(n)) s += 100; if (/2\.5/.test(n)) s += 40; else if (/2\.0/.test(n)) s += 30; else if (/latest/.test(n)) s += 20; if (/lite/.test(n)) s -= 8; if (/pro/.test(n)) s += 12; if (/exp|preview/.test(n)) s -= 5; if (/vision|tts|image|audio|thinking/.test(n)) s -= 200; return s; }
+    names.sort(function (a, b) { return score(b) - score(a); });
+    return names;
+  } catch (e) { return []; }
+}
+
 async function compose(key, model, q, evidenceText) {
-  const models = [model, "gemini-2.0-flash", "gemini-2.5-flash", "gemini-1.5-flash", "gemini-2.0-flash-lite"]
-    .filter(function (v, i, a) { return v && a.indexOf(v) === i; });
+  let discovered = await listModels(key);
+  const models = [model].concat(discovered).concat(["gemini-2.0-flash", "gemini-flash-latest", "gemini-1.5-flash"])
+    .filter(function (v, i, a) { return v && a.indexOf(v) === i; })
+    .slice(0, 6);
   const user = "السؤال: " + q + "\n\nالأدلة المسترجَعة من المصادر (استعن بها واذكرها):\n" + evidenceText;
   const body = JSON.stringify({
     systemInstruction: { parts: [{ text: SYS_PROMPT }] },
