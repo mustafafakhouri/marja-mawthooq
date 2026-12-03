@@ -20,12 +20,23 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+          cache: gradle
 
       - name: Grant execute permission for gradlew
         run: chmod +x ./gradlew
 
-      - name: Build debug APK
-        run: ./gradlew assembleDebug --no-daemon --stacktrace
+      - name: Build debug APK (with retry for transient network errors)
+        run: |
+          set +e
+          for attempt in 1 2 3; do
+            echo "=== محاولة البناء رقم $attempt ==="
+            ./gradlew assembleDebug --no-daemon --stacktrace
+            code=$?
+            if [ $code -eq 0 ]; then echo "نجح البناء"; exit 0; fi
+            echo "فشلت المحاولة ($code) — انتظار قبل إعادة المحاولة…"
+            sleep 20
+          done
+          echo "فشل البناء بعد 3 محاولات"; exit 1
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
