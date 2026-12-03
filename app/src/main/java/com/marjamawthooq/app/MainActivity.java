@@ -62,6 +62,12 @@ public class MainActivity extends Activity {
         s.setDomStorageEnabled(true);
         s.setCacheMode(WebSettings.LOAD_DEFAULT);
         s.setTextZoom(100);
+        // تمكين الصفحة المحلّية (file://) من استدعاء واجهات المصادر الحيّة (الدرر، القرآن...) دون قيد CORS.
+        // آمن هنا لأن التطبيق لا يحمّل محتوى ويب خارجياً داخل WebView، بل يجلب بيانات فقط.
+        s.setAllowFileAccess(true);
+        s.setAllowContentAccess(true);
+        s.setAllowFileAccessFromFileURLs(true);
+        s.setAllowUniversalAccessFromFileURLs(true);
 
         webView.addJavascriptInterface(new WebBridge(this), "AndroidApp");
 

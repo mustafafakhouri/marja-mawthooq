@@ -57,6 +57,15 @@
   #p-sources li{margin:3px 0;font-size:14.5px;line-height:1.7}
   .srcbadge{display:inline-block;background:#eef7ee;color:#2b6b2b;border-radius:6px;padding:0 7px;font-size:11px;margin-inline-start:4px}
   .disclaimer{text-align:center;color:#999;font-size:12px;margin-top:22px;line-height:1.7}
+  .loading{display:flex;align-items:center;gap:10px;color:#1F4E66;font-size:15px}
+  .spinner{width:18px;height:18px;border:3px solid #cfe0e8;border-top-color:#1F4E66;border-radius:50%;display:inline-block;animation:spin .8s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  h3.sec{margin:2px 0 8px;font-size:17px;padding-bottom:4px;border-bottom:2px solid #eee}
+  h3.sec.quran{color:#2b7a2b;border-color:#dceadc}
+  h3.sec.hadith{color:#1F4E66;border-color:#d7e6ee}
+  h3.sec.local{color:#8a5a00;border-color:#f0e4c7}
+  .passage.quranp{border-right-color:#2b7a2b;font-family:'Traditional Arabic','Amiri',serif}
+  .passage.quranp .txt{font-size:20px}
   #toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#1F4E66;color:#fff;
          padding:10px 18px;border-radius:999px;font-size:14px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:50}
   #toast.on{opacity:1}
@@ -306,58 +315,166 @@ const AITOOLS=[
   ["DeepSeek","https://chat.deepseek.com/"]
 ];
 
-/* ---------- عرض نتائج البحث (مستقلّ) ---------- */
-function render(q){
-  const out=document.getElementById("out"); out.innerHTML="";
-  const intent=route(q);
-  const box=document.createElement("div"); box.className="box";
-  box.innerHTML='<span class="chip">نوع السؤال: '+({mirath:"مواريث",zakat:"زكاة",search:"بحث في المصادر"})[intent]+'</span>';
-  out.appendChild(box);
-  if(intent==="mirath"){ box.innerHTML+='<p class="note" style="margin-top:12px">هذا سؤال مواريث — استخدم «حاسبة المواريث» الحتمية (التبويب أعلاه).</p>'; return; }
-  if(intent==="zakat"){ box.innerHTML+='<p class="note" style="margin-top:12px">لحساب الزكاة استخدم «حاسبة الزكاة» الحتمية (التبويب أعلاه).</p>'; return; }
-
-  const matches=search(q,5);
-  if(matches.length){
-    const h=document.createElement("h3"); h.textContent="من المصادر الموثوقة"; h.style.color="#1F4E66"; h.style.margin="12px 0 4px"; box.appendChild(h);
-    matches.forEach(p=>{
-      const d=document.createElement("div"); d.className="passage";
-      let meta='<div class="meta">'+esc(p.source||"")+(p.ref?' — '+esc(p.ref):"");
-      if(p.grade){ meta+=' <span class="grade '+gradeClass(p.grade)+'">'+esc(p.grade)+'</span>'; }
-      if(p.url){ meta+=' · <a href="#" data-u="'+esc(p.url)+'" class="golnk">فتح المصدر</a>'; }
-      meta+='</div>';
-      let madh = p.madhhab ? '<div class="madhhab">'+esc(p.madhhab)+'</div>' : "";
-      d.innerHTML='<div class="txt">'+esc(p.text)+'</div>'+meta+madh;
-      box.appendChild(d);
-    });
-  } else {
-    const ab=document.createElement("div"); ab.className="abstain"; ab.style.marginTop="12px";
-    ab.textContent="لم أجد نصاً مطابقاً في مُدوّنة التطبيق المحلية. ابحث عن سؤالك مباشرةً في المصادر الموثوقة عبر الروابط التالية:";
-    box.appendChild(ab);
-  }
-
-  // روابط المصادر الموثوقة (دائماً)
+/* ---------- مساعدات العرض: روابط المصادر + أدوات الذكاء ---------- */
+function appendSourceLinks(box,q){
   const sb=document.createElement("div"); sb.className="srcblock";
-  sb.innerHTML='<h3>ابحث عن سؤالك في المصادر الموثوقة</h3>';
+  sb.innerHTML='<h3>افتح سؤالك في المصادر الموثوقة</h3>';
   const lr=document.createElement("div"); lr.className="lnkrow";
-  trustedLinks(q).forEach(([name,url])=>{
-    const b=document.createElement("button"); b.className="lnk"; b.textContent=name;
-    b.addEventListener("click",()=>openExt(url));
+  trustedLinks(q).forEach(function(pair){
+    const b=document.createElement("button"); b.className="lnk"; b.textContent=pair[0];
+    b.addEventListener("click",function(){openExt(pair[1]);});
     lr.appendChild(b);
   });
   sb.appendChild(lr); box.appendChild(sb);
-
-  // أدوات ذكاء اصطناعي عامة (خارج قيد المصادر)
+}
+function appendAITools(box,q){
   const ai=document.createElement("div"); ai.className="aiblock";
   ai.innerHTML='<div class="lbl">⚠️ أدوات ذكاء اصطناعي عامة — خارج قيد المصادر الموثوقة وقد تخطئ؛ تحقّق قبل اعتمادها ولا تعتمدها في دينك قبل الرجوع لأهل العلم. يُنسَخ سؤالك تلقائياً لتلصقه في المحادثة.</div>';
   const air=document.createElement("div"); air.className="lnkrow";
   const enrich=q+"\n\n(أجب في سياق إسلامي على منهج أهل السنة والجماعة، واذكر مصادرك صراحةً، وقد تخطئ فنبّه على ذلك.)";
-  AITOOLS.forEach(([name,base])=>{
+  AITOOLS.forEach(function(t){
+    const name=t[0], base=t[1];
     const b=document.createElement("button"); b.className="ai"; b.textContent="اسأل "+name;
-    const url = base.endsWith("=") ? base+enc(q) : base;
-    b.addEventListener("click",()=>{ copyText(enrich).then(ok=>{ toast(ok?("نُسخ سؤالك — الصقه في "+name):("افتح "+name+" والصق سؤالك")); openExt(url); }); });
+    const url = base.charAt(base.length-1)==="=" ? base+enc(q) : base;
+    b.addEventListener("click",function(){ copyText(enrich).then(function(ok){ toast(ok?("نُسخ سؤالك — الصقه في "+name):("افتح "+name+" والصق سؤالك")); openExt(url); }); });
     air.appendChild(b);
   });
   ai.appendChild(air); box.appendChild(ai);
+}
+
+/* ---------- جلب حيّ من المصادر الحقيقية ---------- */
+function withTimeout(ms){ const c=new AbortController(); setTimeout(function(){c.abort();},ms); return c; }
+function pickInfo(t){
+  const labels=["الراوي","المحدث","المصدر","الصفحة أو الرقم","خلاصة حكم المحدث","التخريج"];
+  const pos=[];
+  labels.forEach(function(l){ const i=t.indexOf(l); if(i>=0) pos.push({l:l,i:i}); });
+  pos.sort(function(a,b){return a.i-b.i;});
+  const res={};
+  for(let k=0;k<pos.length;k++){
+    const start=pos[k].i+pos[k].l.length;
+    const end=(k+1<pos.length)?pos[k+1].i:t.length;
+    res[pos[k].l]=t.slice(start,end).replace(/^[\s:：\-]+/,"").trim();
+  }
+  return res;
+}
+async function fetchDorar(q){
+  try{
+    const c=withTimeout(13000);
+    const r=await fetch("https://dorar.net/dorar_api.json?skey="+encodeURIComponent(q),{signal:c.signal});
+    if(!r.ok) return [];
+    const j=await r.json();
+    let htmlStr=(j&&j.ahadith&&j.ahadith.result)||(j&&j.result)||"";
+    if(!htmlStr) return [];
+    const doc=new DOMParser().parseFromString(htmlStr,"text/html");
+    const nodes=Array.prototype.slice.call(doc.querySelectorAll(".hadith"));
+    const out=[];
+    nodes.forEach(function(h){
+      if(h.classList&&h.classList.contains("hadith-info")) return;
+      const text=(h.textContent||"").replace(/\s+/g," ").trim();
+      if(!text) return;
+      let info=h.nextElementSibling;
+      while(info&&!(info.classList&&info.classList.contains("hadith-info"))) info=info.nextElementSibling;
+      const it=info?(info.textContent||"").replace(/\s+/g," ").trim():"";
+      const p=pickInfo(it);
+      out.push({text:text,rawi:p["الراوي"]||"",muh:p["المحدث"]||"",src:p["المصدر"]||"",page:p["الصفحة أو الرقم"]||"",grade:p["خلاصة حكم المحدث"]||""});
+    });
+    return out.slice(0,6);
+  }catch(e){ return null; }
+}
+async function fetchQuran(q){
+  try{
+    const c=withTimeout(13000);
+    const r=await fetch("https://api.alquran.cloud/v1/search/"+encodeURIComponent(q)+"/all/quran-simple",{signal:c.signal});
+    if(!r.ok) return [];
+    const j=await r.json();
+    const m=(j&&j.data&&j.data.matches)||[];
+    return m.slice(0,5).map(function(x){ return {text:x.text||"",surah:(x.surah&&x.surah.name)||"",snum:(x.surah&&x.surah.number)||0,ayah:x.numberInSurah||0}; });
+  }catch(e){ return null; }
+}
+
+/* ---------- عرض نتائج البحث (حيّ متعدّد المصادر) ---------- */
+async function render(q){
+  const out=document.getElementById("out"); out.innerHTML="";
+  const intent=route(q);
+  const head=document.createElement("div"); head.className="box";
+  head.innerHTML='<span class="chip">نوع السؤال: '+({mirath:"مواريث",zakat:"زكاة",search:"بحث في المصادر"})[intent]+'</span>';
+  out.appendChild(head);
+  if(intent==="mirath"){ head.innerHTML+='<p class="note" style="margin-top:12px">هذا سؤال مواريث — استخدم «حاسبة المواريث» (التبويب أعلاه).</p>'; return; }
+  if(intent==="zakat"){ head.innerHTML+='<p class="note" style="margin-top:12px">لحساب الزكاة استخدم «حاسبة الزكاة» (التبويب أعلاه).</p>'; return; }
+
+  const local=search(q,3);
+
+  const loader=document.createElement("div"); loader.className="box"; loader.id="loader";
+  loader.innerHTML='<div class="loading"><span class="spinner"></span> جارٍ البحث في المصادر الموثوقة…</div>';
+  out.appendChild(loader);
+
+  let quran=null, dorar=null;
+  try{ const res=await Promise.all([fetchQuran(q),fetchDorar(q)]); quran=res[0]; dorar=res[1]; }catch(e){}
+  const ld=document.getElementById("loader"); if(ld) ld.remove();
+
+  const results=document.createElement("div");
+  let any=false;
+
+  if(quran&&quran.length){
+    any=true;
+    const sec=document.createElement("div"); sec.className="box";
+    sec.innerHTML='<h3 class="sec quran">القرآن الكريم</h3>';
+    quran.forEach(function(a){
+      const d=document.createElement("div"); d.className="passage quranp";
+      const url="https://quran.com/"+a.snum+"/"+a.ayah;
+      d.innerHTML='<div class="txt">'+esc(a.text)+'</div><div class="meta">سورة '+esc(a.surah)+' — الآية '+a.ayah+' · <a href="#" class="golnk" data-u="'+url+'">فتح في Quran.com</a></div>';
+      sec.appendChild(d);
+    });
+    results.appendChild(sec);
+  }
+
+  if(dorar&&dorar.length){
+    any=true;
+    const sec=document.createElement("div"); sec.className="box";
+    sec.innerHTML='<h3 class="sec hadith">الحديث — موسوعة الدرر السنية</h3>';
+    dorar.forEach(function(h){
+      const d=document.createElement("div"); d.className="passage";
+      let meta='<div class="meta">';
+      if(h.rawi) meta+='الراوي: '+esc(h.rawi)+' · ';
+      if(h.muh) meta+='المحدّث: '+esc(h.muh)+' · ';
+      if(h.src) meta+='المصدر: '+esc(h.src)+(h.page?' ('+esc(h.page)+')':'');
+      meta+='</div>';
+      const g=h.grade?'<div style="margin-top:6px"><span class="grade '+gradeClass(h.grade)+'">'+esc(h.grade)+'</span></div>':'';
+      d.innerHTML='<div class="txt">'+esc(h.text)+'</div>'+g+meta;
+      sec.appendChild(d);
+    });
+    const note=document.createElement("p"); note.className="note";
+    note.textContent="المصدر: موسوعة الدرر السنية الحديثية — الدرجة منسوبة للمُحدّث المذكور.";
+    sec.appendChild(note);
+    results.appendChild(sec);
+  }
+
+  if(local&&local.length){
+    const sec=document.createElement("div"); sec.className="box";
+    sec.innerHTML='<h3 class="sec local">مختارات من مُدوّنة التطبيق</h3>';
+    local.forEach(function(p){
+      const d=document.createElement("div"); d.className="passage";
+      let meta='<div class="meta">'+esc(p.source||"")+(p.ref?' — '+esc(p.ref):"");
+      if(p.grade) meta+=' <span class="grade '+gradeClass(p.grade)+'">'+esc(p.grade)+'</span>';
+      meta+='</div>';
+      d.innerHTML='<div class="txt">'+esc(p.text)+'</div>'+meta+(p.madhhab?'<div class="madhhab">'+esc(p.madhhab)+'</div>':'');
+      sec.appendChild(d);
+    });
+    results.appendChild(sec);
+  }
+
+  if(!any){
+    const offline=(quran===null&&dorar===null);
+    const ab=document.createElement("div"); ab.className="box";
+    ab.innerHTML='<div class="abstain">'+(offline?"تعذّر الاتصال بالمصادر الحيّة — تأكّد من اتصال الإنترنت، ثم أعد المحاولة. ويمكنك فتح المصادر مباشرةً أو استخدام الأدوات أدناه.":"لم تظهر نتيجة مباشرة في المصادر الحيّة لهذه الصياغة — جرّب كلماتٍ أخصر أو مرادفاً، أو افتح المصادر عبر الروابط أدناه.")+'</div>';
+    results.appendChild(ab);
+  }
+  out.appendChild(results);
+
+  const extra=document.createElement("div"); extra.className="box";
+  appendSourceLinks(extra,q);
+  appendAITools(extra,q);
+  out.appendChild(extra);
 }
 
 /* ---------- حاسبة الزكاة ---------- */
